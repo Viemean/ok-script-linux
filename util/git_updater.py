@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -100,6 +101,38 @@ def is_developer_repository(repo_dir: Optional[str] = None) -> bool:
     return False
 
 
+def _to_https_url(url: str) -> str:
+    """Converts common SSH git URLs to read-only HTTPS URLs for update fetches."""
+    if url.startswith("ssh://"):
+        match = re.match(r"^ssh://(?:[^@]+@)?([^:/]+)(?::\d+)?/(.+)$", url)
+        if match:
+            return f"https://{match.group(1)}/{match.group(2)}"
+    match = re.match(r"^(?:[^@]+@)([^:]+):(.+)$", url)
+    if match:
+        return f"https://{match.group(1)}/{match.group(2)}"
+    return url
+
+
+def resolve_fetch_url(url_or_remote: str, repo_dir: Optional[str] = None) -> str:
+    """Resolves a remote name or SSH URL into an HTTPS fetch URL when possible."""
+    resolved = url_or_remote
+    if resolved and "://" not in resolved and "@" not in resolved and not os.path.exists(resolved):
+        root = get_git_root(repo_dir)
+        if root:
+            try:
+                remote_url = subprocess.check_output(
+                    ["git", "remote", "get-url", resolved],
+                    cwd=root,
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                ).strip()
+                if remote_url:
+                    resolved = remote_url
+            except Exception:
+                pass
+    return _to_https_url(resolved)
+
+
 def build_fetch_command(
     upstream_url: str,
     target_branch: str,
@@ -169,6 +202,7 @@ def check_git_updates(
     effective_url = upstream_url or DEFAULT_UPSTREAM_URL or get_default_upstream_url(root)
     if not effective_url:
         return False, [], "No remote upstream URL configured"
+    effective_url = resolve_fetch_url(effective_url, root)
 
     try:
         fetch_cmd = build_fetch_command(effective_url, target_branch, depth, root)
@@ -278,6 +312,8 @@ def pull_git_updates(
     effective_url = upstream_url or DEFAULT_UPSTREAM_URL or get_default_upstream_url(root)
     if not effective_url and not target_commit:
         return False, "No remote upstream URL configured"
+    if effective_url:
+        effective_url = resolve_fetch_url(effective_url, root)
 
     if "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules:
         if not os.environ.get("OK_ALLOW_TEST_GIT_RESET"):
