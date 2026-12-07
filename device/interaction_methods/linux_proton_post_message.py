@@ -138,8 +138,26 @@ class LinuxProtonPostMessageInteraction(BaseInteraction):
             return ord(key_str)
         return 0
 
-    def post(self, msg: int, wparam: int = 0, lparam: int = 0) -> bool:
-        return self.agent.post_message(msg, wparam, lparam)
+    @property
+    def hwnd(self) -> int:
+        return getattr(self.agent, "target_hwnd", 0) or 0
+
+    @property
+    def bg_mouse_pos(self) -> tuple[int, int]:
+        return self.mouse_pos
+
+    def get_key_by_str(self, key: str) -> int:
+        return self.get_key_code(key)
+
+    def make_lparam(self, vk_code: int, is_up: bool = False) -> int:
+        return make_lparam(vk_code, is_up=is_up)
+
+    def update_mouse_pos(self, x: int = -1, y: int = -1) -> int:
+        target_x, target_y = self.get_target_mouse_pos(x, y)
+        return make_mouse_lparam(target_x, target_y)
+
+    def post(self, msg: int, wparam: int = 0, lparam: int = 0, hwnd: int = 0) -> bool:
+        return self.agent.post_message(msg, wparam, lparam, hwnd=hwnd)
 
     def activate(self):
         self.post(WM_ACTIVATE, WA_ACTIVE, 0)
