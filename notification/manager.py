@@ -1,10 +1,11 @@
 from ok.notification.pipeline import NotificationPipeline
 from ok.notification.ppocr import NotificationPPOCR
 from ok.notification.providers import (
-    DiscordProvider, QQBotProvider, SmtpProvider, TelegramBotProvider,
-    WeComWebhookProvider)
+    DiscordProvider, NtfyProvider, QQBotProvider, SmtpProvider,
+    TelegramBotProvider, WeComWebhookProvider)
 from ok.util.GlobalConfig import (
     DISCORD_NOTIFICATION_ENABLED, DISCORD_WEBHOOK, NOTIFICATION_OPTION_NAME,
+    NTFY_NOTIFICATION_ENABLED, NTFY_TOKEN, NTFY_TOPIC_URL,
     QQ_NICKNAME, QQ_NOTIFICATION_ENABLED, SYSTEM_NOTIFICATION_ENABLED,
     WECHAT_NICKNAME, WECHAT_NOTIFICATION_ENABLED,
     QQ_BOT_APP_ID, QQ_BOT_CHANNEL_ID, QQ_BOT_NOTIFICATION_ENABLED,
@@ -49,6 +50,7 @@ class NotificationManager:
             self.config.get(TELEGRAM_NOTIFICATION_ENABLED),
             self.config.get(WECOM_NOTIFICATION_ENABLED),
             self.config.get(QQ_BOT_NOTIFICATION_ENABLED),
+            self.config.get(NTFY_NOTIFICATION_ENABLED),
             self.config.get(SMTP_NOTIFICATION_ENABLED),
         ))
 
@@ -93,6 +95,10 @@ class NotificationManager:
             self._safe_send('QQ Bot', QQBotProvider().send,
                             self.config.get(QQ_BOT_APP_ID), self.config.get(QQ_BOT_TOKEN),
                             self.config.get(QQ_BOT_CHANNEL_ID), title, message, images)
+        if self.config.get(NTFY_NOTIFICATION_ENABLED):
+            self._safe_send('ntfy', NtfyProvider().send,
+                            self.config.get(NTFY_TOPIC_URL), self.config.get(NTFY_TOKEN),
+                            title, message, images)
         if self.config.get(SMTP_NOTIFICATION_ENABLED):
             self._safe_send('SMTP', SmtpProvider(
                 self.config.get(SMTP_HOST), self.config.get(SMTP_PORT),
