@@ -95,8 +95,7 @@ pollTimer.start();
     def is_gamescope_foreground(self) -> Optional[bool]:
         if self._is_kwin_active:
             if self._active_class is not None and self._active_class != "":
-                cls = self._active_class.lower()
-                return "gamescope" in cls or "鸣潮" in cls or "wuthering" in cls
+                return "gamescope" in self._active_class.lower()
             return None
 
         if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
@@ -632,7 +631,11 @@ class LinuxWindow:
             if getattr(self.device_manager.window_interaction_class, "name", "") == "libei":
                 return True
         try:
-            if glob.glob(f"/run/user/{os.getuid()}/gamescope*"):
+            import stat
+            if any(
+                stat.S_ISSOCK(os.stat(p).st_mode)
+                for p in glob.glob(f"/run/user/{os.getuid()}/gamescope-*-ei")
+            ):
                 return True
         except Exception:
             pass

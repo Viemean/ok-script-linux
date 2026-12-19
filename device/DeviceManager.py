@@ -87,15 +87,35 @@ class DeviceManager:
                                            global_config=self.global_config, device_manager=self,
                                            windows_capture_config=self.window_capture_config)
 
-            # [LINUX-PORT-CRITICAL] Register Vulkan as default and X11_Direct as fallback on Linux
-            self.window_capture_config['capture_method'] = list(LINUX_CAPTURE_PROVIDERS.keys())
-            self.window_capture_config['interaction'] = ['ProtonPostMessage', 'libei', 'UInput']
+            # [LINUX-PORT-CRITICAL] Respect caller Linux provider lists; fall back to defaults otherwise
+            configured_captures = self.window_capture_config.get('capture_method')
+            if isinstance(configured_captures, (list, tuple)):
+                valid_captures = list(dict.fromkeys(m for m in configured_captures if m in LINUX_CAPTURE_PROVIDERS))
+            elif isinstance(configured_captures, str) and configured_captures in LINUX_CAPTURE_PROVIDERS:
+                valid_captures = [configured_captures]
+            else:
+                valid_captures = []
+            self.window_capture_config['capture_method'] = valid_captures or list(LINUX_CAPTURE_PROVIDERS.keys())
+
+            configured_interactions = self.window_capture_config.get('interaction')
+            if isinstance(configured_interactions, (list, tuple)):
+                valid_interactions = list(dict.fromkeys(
+                    i for i in configured_interactions if isinstance(i, str) and i in LINUX_INTERACTION_PROVIDERS
+                ))
+            elif isinstance(configured_interactions, str) and configured_interactions in LINUX_INTERACTION_PROVIDERS:
+                valid_interactions = [configured_interactions]
+            else:
+                valid_interactions = []
+            interaction_list = valid_interactions or ['ProtonPostMessage', 'libei', 'UInput']
+            self.window_capture_config['interaction'] = interaction_list
+            default_interaction = interaction_list[0]
             saved_interaction = self.config.get('interaction')
+            if saved_interaction not in LINUX_INTERACTION_PROVIDERS:
+                saved_interaction = default_interaction
+                self.config['interaction'] = default_interaction
             target_interaction_cls = LINUX_INTERACTION_PROVIDERS.get(saved_interaction, LinuxProtonPostMessageInteraction)
             self.window_interaction_class = target_interaction_cls
             self.win_interaction_class = target_interaction_cls
-            if saved_interaction not in LINUX_INTERACTION_PROVIDERS:
-                self.config['interaction'] = 'ProtonPostMessage'
         else:
             self.hwnd_window = None
             self.window_interaction_class = None
