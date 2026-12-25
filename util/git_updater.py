@@ -10,16 +10,38 @@ from ok.util.logger import Logger
 
 logger = Logger.get_logger(__name__)
 
-DEFAULT_UPSTREAM_URL = "origin"
+DEFAULT_UPSTREAM_URL = ""
 DEFAULT_BRANCH = "master"
 FETCH_DEPTH = 5
 
 
 def get_default_upstream_url(repo_dir: Optional[str] = None) -> str:
-    """Dynamically resolves default upstream URL from git remotes or global config."""
+    """Resolves upstream URL from app config, branch tracking remote, or upstream/origin."""
+    try:
+        from ok import og
+        if og and og.config:
+            configured = og.config.get("git_update", {}).get("upstream_url", "")
+            if configured:
+                return configured
+    except Exception:
+        pass
     root = get_git_root(repo_dir)
     if root:
-        for remote in ["upstream", "origin"]:
+        candidates = []
+        branch = get_current_branch(root)
+        try:
+            tracking = subprocess.check_output(
+                ["git", "config", f"branch.{branch}.remote"],
+                cwd=root,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if tracking:
+                candidates.append(tracking)
+        except Exception:
+            pass
+        candidates.extend(["upstream", "origin"])
+        for remote in candidates:
             try:
                 url = subprocess.check_output(
                     ["git", "remote", "get-url", remote],
@@ -31,12 +53,6 @@ def get_default_upstream_url(repo_dir: Optional[str] = None) -> str:
                     return url
             except Exception:
                 pass
-    try:
-        from ok import og
-        if og and og.config:
-            return og.config.get("git_update", {}).get("upstream_url", "")
-    except Exception:
-        pass
     return ""
 
 
