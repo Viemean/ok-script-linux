@@ -416,7 +416,6 @@ class LinuxGamescopeEIInteraction(BaseInteraction):
                 return
             if x >= 0 and y >= 0:
                 self._lib.ei_device_pointer_motion_absolute(self._device, float(x), float(y))
-                self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
             self._held_buttons.add(btn)
             self._lib.ei_device_button_button(self._device, btn, True)
             self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
@@ -439,7 +438,6 @@ class LinuxGamescopeEIInteraction(BaseInteraction):
                 return
             if x >= 0 and y >= 0:
                 self._lib.ei_device_pointer_motion_absolute(self._device, float(x), float(y))
-                self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
             self._held_buttons.add(btn)
             self._lib.ei_device_button_button(self._device, btn, True)
             self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
@@ -461,10 +459,8 @@ class LinuxGamescopeEIInteraction(BaseInteraction):
                 try:
                     if x >= 0 and y >= 0:
                         self._lib.ei_device_pointer_motion_absolute(self._device, float(x), float(y))
-                        self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
                     # scroll_discrete: dy > 0 is scroll up, dy < 0 is scroll down
                     self._lib.ei_device_scroll_discrete(self._device, 0, int(scroll_amount * 120))
-                    self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
                     self._lib.ei_device_scroll_stop(self._device, False, True)
                     self._lib.ei_device_frame(self._device, self._lib.ei_now(self._ei))
                     self._lib.ei_dispatch(self._ei)
