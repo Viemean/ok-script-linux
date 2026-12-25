@@ -8,7 +8,7 @@ and folder tools.
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QVBoxLayout, QWidget
 
-from ok.core.capture_labels import capture_method_label
+from ok.core.capture_labels import capture_method_label, interaction_method_label
 from ok.ui.qt.kit.buttons import Button
 from ok.ui.qt.kit.feedback import Pill
 from ok.ui.qt.kit.inputs import ComboBox
@@ -98,7 +98,7 @@ def interaction_options(device_manager, device: dict):
         if not methods:
             return [(_t("SelectInteractionListView", "WindowsInteraction"), "", None)], 0, [None]
         names = [_method_name(method) for method in methods]
-        options = [split_label(_t("SelectInteractionListView", name)) for name in names]
+        options = [split_label(_t("SelectInteractionListView", interaction_method_label(name))) for name in names]
         current = device_manager.config.get("interaction")
         index = names.index(current) if current in names else 0
         return [(title, description, None) for title, description in options], index, names

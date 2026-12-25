@@ -702,12 +702,16 @@
             <translation>僅在使用 AutoHDR 時使用（不建議）</translation>
         </message>
         <message>
-            <source>Vulkan - Shared-memory capture via obs-vkcapture (Recommended)</source>
-            <translation>Vulkan - 共享記憶體截圖，透過 obs-vkcapture（推薦）</translation>
+            <source>Vulkan (requires obs-vkcapture, Recommended)</source>
+            <translation>Vulkan（需 obs-vkcapture，推薦）</translation>
         </message>
         <message>
-            <source>X11_Direct - X11 MIT-SHM direct window capture</source>
-            <translation>X11_Direct - X11 MIT-SHM 直接視窗截圖</translation>
+            <source>PipeWire (requires gamescope)</source>
+            <translation>PipeWire（需 gamescope）</translation>
+        </message>
+        <message>
+            <source>X11_Direct (not supported in gamescope)</source>
+            <translation>X11_Direct（不支援 gamescope）</translation>
         </message>
     </context>
     <context>
@@ -3558,6 +3562,18 @@ Critical: sound even in silent mode</source>
         <message>
             <source>WindowsInteraction</source>
             <translation>Windows 互動</translation>
+        </message>
+        <message>
+            <source>ProtonPostMessage (Proton subprocess, unconfirmed risk)</source>
+            <translation>ProtonPostMessage（Proton 子進程，潛在風險未證實）</translation>
+        </message>
+        <message>
+            <source>libei (requires gamescope)</source>
+            <translation>libei（需 gamescope）</translation>
+        </message>
+        <message>
+            <source>UInput (foreground only)</source>
+            <translation>UInput（僅前台）</translation>
         </message>
     </context>
     <context>

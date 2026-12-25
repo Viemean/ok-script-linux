@@ -704,12 +704,16 @@
             <translation>Only use when using AutoHDR (Not Recommended)</translation>
         </message>
         <message>
-            <source>Vulkan - Shared-memory capture via obs-vkcapture (Recommended)</source>
-            <translation>Vulkan - Shared-memory capture via obs-vkcapture (Recommended)</translation>
+            <source>Vulkan (requires obs-vkcapture, Recommended)</source>
+            <translation>Vulkan (requires obs-vkcapture, Recommended)</translation>
         </message>
         <message>
-            <source>X11_Direct - X11 MIT-SHM direct window capture</source>
-            <translation>X11_Direct - X11 MIT-SHM direct window capture</translation>
+            <source>PipeWire (requires gamescope)</source>
+            <translation>PipeWire (requires gamescope)</translation>
+        </message>
+        <message>
+            <source>X11_Direct (not supported in gamescope)</source>
+            <translation>X11_Direct (not supported in gamescope)</translation>
         </message>
     </context>
     <context>
@@ -3564,6 +3568,18 @@ Critical: sound even in silent mode</translation>
         <message>
             <source>WindowsInteraction</source>
             <translation>WindowsInteraction</translation>
+        </message>
+        <message>
+            <source>ProtonPostMessage (Proton subprocess, unconfirmed risk)</source>
+            <translation>ProtonPostMessage (Proton subprocess, unconfirmed risk)</translation>
+        </message>
+        <message>
+            <source>libei (requires gamescope)</source>
+            <translation>libei (requires gamescope)</translation>
+        </message>
+        <message>
+            <source>UInput (foreground only)</source>
+            <translation>UInput (foreground only)</translation>
         </message>
     </context>
     <context>
