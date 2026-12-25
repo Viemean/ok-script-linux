@@ -39,6 +39,43 @@ dependencies = [
     "polib>=1.2.0",
 ]
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["ok*"]
+[tool.setuptools]
+package-dir = { ok = "." }
+packages = [
+    "ok",
+    "ok.capture",
+    "ok.capture.adb",
+    "ok.core",
+    "ok.device",
+    "ok.device.audio_methods",
+    "ok.device.capture_methods",
+    "ok.device.interaction_methods",
+    "ok.feature",
+    "ok.gui",
+    "ok.notification",
+    "ok.ocr",
+    "ok.task",
+    "ok.test",
+    "ok.third_party",
+    "ok.ui",
+    "ok.ui.overlay",
+    "ok.ui.qt",
+    "ok.ui.qt.about",
+    "ok.ui.qt.common",
+    "ok.ui.qt.debug",
+    "ok.ui.qt.i18n",
+    "ok.ui.qt.kit",
+    "ok.ui.qt.overlay",
+    "ok.ui.qt.plugins",
+    "ok.ui.qt.settings",
+    "ok.ui.qt.shell",
+    "ok.ui.qt.start",
+    "ok.ui.qt.tasks",
+    "ok.ui.qt.util",
+    "ok.ui.qt.widget",
+    "ok.update",
+    "ok.util",
+]
+
+[tool.setuptools.package-data]
+"ok.ui.qt.i18n" = ["*.qm"]
