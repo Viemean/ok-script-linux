@@ -79,3 +79,12 @@ packages = [
 
 [tool.setuptools.package-data]
 "ok.ui.qt.i18n" = ["*.qm"]
+"ok.device.capture_methods" = [
+    "bin/ok-pw-capture.so",
+    "bin/ok-vk-convert.so",
+    "bin/ok-xshm-capture.so",
+    "pipewire/*.c",
+    "vulkan/*.c",
+    "xshm/*.c",
+    "simd/*.h",
+]

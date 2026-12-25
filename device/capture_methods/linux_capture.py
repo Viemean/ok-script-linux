@@ -23,6 +23,7 @@ class _XShmCaptureBackend:
         self.available = False
         self._buf_ptr = ctypes.POINTER(ctypes.c_uint8)()
         self._stride = ctypes.c_int()
+        self._fast_bgr = False
 
         self._init_library()
 
@@ -59,6 +60,16 @@ class _XShmCaptureBackend:
                     ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)), ctypes.POINTER(ctypes.c_int)
                 ]
 
+                if hasattr(self.lib, "xshm_has_fast_bgr") and hasattr(self.lib, "xshm_capture_bgr"):
+                    self.lib.xshm_has_fast_bgr.restype = ctypes.c_int
+                    self.lib.xshm_has_fast_bgr.argtypes = []
+                    self.lib.xshm_capture_bgr.restype = ctypes.c_int
+                    self.lib.xshm_capture_bgr.argtypes = [
+                        ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int,
+                        ctypes.c_void_p, ctypes.c_size_t,
+                    ]
+                    self._fast_bgr = bool(self.lib.xshm_has_fast_bgr())
+
                 self.lib.xshm_destroy.argtypes = [ctypes.c_void_p]
 
                 self.display = self.x11.XOpenDisplay(None)
@@ -91,6 +102,14 @@ class _XShmCaptureBackend:
     def capture(self, hwnd, width, height):
         if not self.ensure_context(width, height):
             return None
+
+        if self._fast_bgr:
+            out = np.empty((height, width, 3), dtype=np.uint8)
+            ret = self.lib.xshm_capture_bgr(
+                self.ctx, hwnd, 0, 0, out.ctypes.data, out.nbytes
+            )
+            if ret == 1:
+                return out
 
         ret = self.lib.xshm_capture(
             self.ctx, hwnd, 0, 0,

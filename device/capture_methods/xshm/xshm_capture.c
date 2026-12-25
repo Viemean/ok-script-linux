@@ -7,6 +7,8 @@
 #include <X11/Xutil.h>
 #include <X11/extensions/XShm.h>
 
+#include "../simd/bgrx_to_bgr24.h"
+
 /*
  * X11 MIT-SHM 捕获上下文结构体。
  */
@@ -135,6 +137,38 @@ int xshm_capture(XShmContext *ctx, Window win, int x, int y, unsigned char **out
     if (out_stride) {
         *out_stride = ctx->stride;
     }
+    return 1;
+}
+
+/*
+ * 查询当前 CPU 是否支持 BGRx -> BGR 的 AVX-512 VBMI 快路径。
+ */
+int xshm_has_fast_bgr(void) {
+    return ok_bgrx_has_avx512_vbmi();
+}
+
+/*
+ * 抓取 32-bit BGRA/BGRx 窗口并直接打包写入 BGR24 输出缓冲。
+ */
+int xshm_capture_bgr(XShmContext *ctx, Window win, int x, int y,
+                     unsigned char *out_bgr, size_t out_cap) {
+    if (!ctx || !ctx->display || !ctx->image || !out_bgr) {
+        return 0;
+    }
+    if (ctx->image->bits_per_pixel != 32) {
+        return 0;
+    }
+    size_t need = (size_t)ctx->width * (size_t)ctx->height * 3;
+    if (out_cap < need) {
+        return 0;
+    }
+
+    unsigned char *raw_buf = NULL;
+    int stride = 0;
+    if (!xshm_capture(ctx, win, x, y, &raw_buf, &stride) || !raw_buf) {
+        return 0;
+    }
+    ok_pack_bgrx_to_bgr(raw_buf, stride, out_bgr, ctx->width, ctx->height);
     return 1;
 }
 

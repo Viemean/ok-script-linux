@@ -40,8 +40,6 @@ def _get_c_convert_lib():
         if not os.path.exists(so_path) and os.path.exists(c_path):
             os.makedirs(os.path.dirname(so_path), exist_ok=True)
             for flags in (
-                ["-O3", "-march=native", "-fopenmp"],
-                ["-O3", "-fopenmp"],
                 ["-O3", "-march=native"],
                 ["-O3"],
             ):
@@ -88,13 +86,11 @@ class LinuxVulkanCaptureMethod(BaseWindowCaptureMethod):
 
         self._current_fd = -1
         self._mmap_buf = None
+        self._mmap_arr = None
         self._width = 0
         self._height = 0
         self._stride = 0
         self._format = 0
-
-        self._last_capture_time = 0.0
-        self._min_frame_interval = 1.0 / 60.0  # 60 FPS
 
         self._init_server()
 
@@ -183,6 +179,7 @@ class LinuxVulkanCaptureMethod(BaseWindowCaptureMethod):
                                         pass
                                 total_size = n_stride * n_h
                                 self._mmap_buf = mmap.mmap(self._current_fd, total_size, mmap.MAP_SHARED, mmap.PROT_READ)
+                                self._mmap_arr = np.frombuffer(self._mmap_buf, dtype=np.uint32)
                                 self._width = n_w
                                 self._height = n_h
                                 self._stride = n_stride
@@ -203,6 +200,7 @@ class LinuxVulkanCaptureMethod(BaseWindowCaptureMethod):
                     self._cleanup_mmap(close_conn=True)
 
     def _cleanup_mmap(self, close_conn=True):
+        self._mmap_arr = None
         if self._mmap_buf is not None:
             try:
                 self._mmap_buf.close()
@@ -251,11 +249,10 @@ class LinuxVulkanCaptureMethod(BaseWindowCaptureMethod):
                 if self._format in (0x30334241, 0x30334258, 808665665):
                     stride_pixels = self._stride // 4
                     c_lib = _get_c_convert_lib()
-                    if c_lib is not None:
+                    if c_lib is not None and self._mmap_arr is not None:
                         frame = np.empty((self._height, self._width, 3), dtype=np.uint8)
-                        src_arr = np.frombuffer(self._mmap_buf, dtype=np.uint32)
                         c_lib.ab30_to_bgr24(
-                            src_arr.ctypes.data,
+                            self._mmap_arr.ctypes.data,
                             frame.ctypes.data,
                             self._width,
                             self._height,

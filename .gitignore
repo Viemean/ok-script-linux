@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+!device/capture_methods/bin/ok-pw-capture.so
+!device/capture_methods/bin/ok-vk-convert.so
+!device/capture_methods/bin/ok-xshm-capture.so
 
 # Environments
 .venv/

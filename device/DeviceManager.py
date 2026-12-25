@@ -29,6 +29,7 @@ logger = Logger.get_logger(__name__)
 
 LINUX_CAPTURE_PROVIDERS = {
     'Vulkan': 'LinuxVulkanCaptureMethod',
+    'PipeWire': 'LinuxPipeWireCaptureMethod',
     'X11_Direct': 'LinuxCaptureMethod',
 }
 

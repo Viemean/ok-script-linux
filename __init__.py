@@ -29,6 +29,7 @@ if TYPE_CHECKING:
         BrowserCaptureMethod,
         ImageCaptureMethod,
         LinuxCaptureMethod,
+        LinuxPipeWireCaptureMethod,
         LinuxVulkanCaptureMethod,
         NemuIpcCaptureMethod,
     )
@@ -120,6 +121,7 @@ _LAZY_IMPORTS = {
     'BaseInteraction': ('ok.device.interaction', 'BaseInteraction'),
     'BrowserInteraction': ('ok.device.interaction', 'BrowserInteraction'),
     'LinuxCaptureMethod': ('ok.device.capture', 'LinuxCaptureMethod'),
+    'LinuxPipeWireCaptureMethod': ('ok.device.capture', 'LinuxPipeWireCaptureMethod'),
     'LinuxVulkanCaptureMethod': ('ok.device.capture', 'LinuxVulkanCaptureMethod'),
     'LinuxProtonPostMessageInteraction': ('ok.device.interaction', 'LinuxProtonPostMessageInteraction'),
     'PostMessageInteraction': ('ok.device.interaction', 'PostMessageInteraction'),
