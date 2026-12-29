@@ -299,7 +299,7 @@ class LinuxProtonPostMessageInteraction(BaseInteraction):
 
     def scroll(self, x: int, y: int, scroll_amount: int):
         lparam = make_mouse_lparam(x, y)
-        wparam = (scroll_amount * WHEEL_DELTA) << 16
+        wparam = ((int(scroll_amount) * WHEEL_DELTA) & 0xFFFF) << 16
         self.post(WM_MOUSEWHEEL, wparam, lparam)
 
     def input_text(self, text: str):
