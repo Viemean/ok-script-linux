@@ -696,6 +696,41 @@ class LinuxWindow:
             logger.debug(f"LinuxWindow focus error: {e}")
             return False
 
+    def request_close(self) -> bool:
+        """Send a graceful close request to the verified bound X11/XWayland window."""
+        if not self.exists or not self.window_obj or not self.display or not self.root or not self.hwnd:
+            return False
+        _, _, _, valid = self._verify_current_window()
+        if not valid:
+            return False
+        try:
+            import Xlib.X
+            import Xlib.protocol.event
+            wm_protocols = self.display.intern_atom("WM_PROTOCOLS")
+            wm_delete = self.display.intern_atom("WM_DELETE_WINDOW")
+            delete_ev = Xlib.protocol.event.ClientMessage(
+                window=self.hwnd,
+                client_type=wm_protocols,
+                data=(32, [wm_delete, Xlib.X.CurrentTime, 0, 0, 0]),
+            )
+            self.window_obj.send_event(delete_ev, event_mask=Xlib.X.NoEventMask)
+
+            net_close = self.display.intern_atom("_NET_CLOSE_WINDOW")
+            close_ev = Xlib.protocol.event.ClientMessage(
+                window=self.hwnd,
+                client_type=net_close,
+                data=(32, [Xlib.X.CurrentTime, 2, 0, 0, 0]),
+            )
+            self.root.send_event(
+                close_ev,
+                event_mask=Xlib.X.SubstructureRedirectMask | Xlib.X.SubstructureNotifyMask,
+            )
+            self.display.sync()
+            return True
+        except Exception as e:
+            logger.debug(f"LinuxWindow request_close error: {e}")
+            return False
+
     def frame_ratio(self, size):
         return size
 

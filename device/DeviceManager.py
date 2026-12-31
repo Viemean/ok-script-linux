@@ -139,24 +139,13 @@ class DeviceManager:
 
     def request_close_captured_window(self):
         """On error, never kill by executable path across instances or sessions."""
+        # [LINUX-PORT-CRITICAL] Gracefully close the verified bound LinuxWindow without killing by exe path
         window = self.hwnd_window
-        if not IS_WINDOWS or not isinstance(window, HwndWindow):
+        if not isinstance(window, LinuxWindow):
             return
-        if getattr(self.capture_method, 'hwnd_window', None) is not window:
+        if getattr(self.capture_method, 'hwnd_window', None) is not window or not window.hwnd:
             return
-        hwnd, expected = window.hwnd, window.exe_full_path
-        if not hwnd or not expected:
-            return
-
-        import win32con
-        import win32gui
-        from ok.util.window import get_exe_by_hwnd
-
-        _, actual, _ = get_exe_by_hwnd(hwnd)
-        if (actual and os.path.normcase(actual) == os.path.normcase(expected)
-                and self.hwnd_window is window and window.hwnd == hwnd
-                and getattr(self.capture_method, 'hwnd_window', None) is window):
-            win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+        window.request_close()
 
     def close(self):
         """Stop capture and interaction resources before Qt/Python teardown begins."""
