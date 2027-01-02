@@ -3721,6 +3721,10 @@ Crítica: sonar incluso en modo silencio</translation>
             <source>Switch</source>
             <translation>Cambiar</translation>
         </message>
+        <message>
+            <source>Update checking is not supported in this environment.</source>
+            <translation>La comprobación de actualizaciones no es compatible en este entorno.</translation>
+        </message>
     </context>
     <context>
         <name>ProjectCard</name>

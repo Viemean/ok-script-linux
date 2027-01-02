@@ -330,7 +330,11 @@ class MainWindow(KitWindow):
         )
 
     def _startup_update_check(self):
-        if self.about_tab.update_card is None:
+        update_card = self.about_tab.update_card
+        if update_card is None:
+            return
+        if getattr(update_card, 'local_checkout', False) or not getattr(update_card, 'auto_check_enabled', True):
+            logger.info('skip startup pyappify update check in local checkout or unsupported environment')
             return
         if self._game_starting_or_started():
             logger.info('skip startup pyappify update check because the game is starting or started')

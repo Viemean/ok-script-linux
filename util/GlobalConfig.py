@@ -449,6 +449,30 @@ def create_app_launcher_options(pyappify_module, basic_config=None):
     return option, AppLauncherConfig(pyappify_module, launcher_config, basic_config)
 
 
+def is_portable_install(pyappify_module):
+    """Package and standalone archives can have app.json without a managed launcher."""
+    check = getattr(pyappify_module, 'is_package_install', None)
+    if callable(check):
+        try:
+            if check():
+                return True
+        except Exception as error:
+            logger.warning(f'Cannot check PyAppify package state: {error}')
+
+    get_path = getattr(pyappify_module, 'get_app_json_path', None)
+    if not callable(get_path):
+        return False
+    try:
+        path = get_path()
+        return bool(path) and any(
+            os.path.isfile(os.path.join(os.path.dirname(path), marker))
+            for marker in ('pyappify-package.json', 'pyappify-portable.json')
+        )
+    except Exception as error:
+        logger.warning(f'Cannot check PyAppify archive markers: {error}')
+        return False
+
+
 def register_app_launcher_options(global_config, pyappify_module):
     basic_config = global_config.configs.get('Basic Options')
     launcher_options = create_app_launcher_options(pyappify_module, basic_config)

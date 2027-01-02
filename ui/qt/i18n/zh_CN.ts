@@ -3759,6 +3759,10 @@ Critical: sound even in silent mode</source>
             <source>Switch</source>
             <translation>切换</translation>
         </message>
+        <message>
+            <source>Update checking is not supported in this environment.</source>
+            <translation>当前运行环境不支持检查更新。</translation>
+        </message>
     </context>
     <context>
         <name>ProjectCard</name>
